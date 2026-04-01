@@ -1,0 +1,100 @@
+research_task:
+  description: >
+    Use the news_api_tool to fetch the latest US business news and analyze it as a
+    NewsInvestmentAnalyst.
+
+    Return only valid JSON matching this schema exactly:
+    {
+      "articles": [
+        {
+          "headline": "string",
+          "summary": "string",
+          "financial_impact": "string",
+          "sentiment": "Positive | Negative | Neutral",
+          "business_entities": [
+            {
+              "name": "string",
+              "ticker": "string"
+            }
+          ]
+        }
+      ],
+      "overall_market_theme": "string",
+      "watchlist": [
+        {
+          "company": "string",
+          "ticker": "string",
+          "reason": "string"
+        }
+      ]
+    }
+
+    Use "Unknown" for ticker when the entity is private or the ticker is not clear.
+    Do not wrap the JSON in markdown fences. The current year is {current_year}.
+  expected_output: >
+    A valid JSON object with article analyses, overall market theme, and a watchlist.
+  agent: researcher
+
+entity_enrichment_task:
+  description: >
+    Review the JSON context from the researcher and enrich each business entity by using
+    yahoo_finance_entity_info_tool. For each entity, populate Yahoo Finance fields without
+    changing the article meaning:
+
+    {
+      "articles": [
+        {
+          "headline": "string",
+          "summary": "string",
+          "financial_impact": "string",
+          "sentiment": "Positive | Negative | Neutral",
+          "business_entities": [
+            {
+              "name": "string",
+              "ticker": "string",
+              "investor": [],
+              "investor Impact": [],
+              "stockholders": [],
+              "stockHolderImpact": [],
+              "boardofdirectors": [],
+              "productsOfEntities": []
+            }
+          ]
+        }
+      ],
+      "overall_market_theme": "string",
+      "watchlist": [
+        {
+          "company": "string",
+          "ticker": "string",
+          "reason": "string"
+        }
+      ]
+    }
+
+    Use the tool for each public company where possible. Preserve the original article
+    summary, financial impact, and sentiment. Return only valid JSON and do not wrap it
+    in markdown fences.
+  expected_output: >
+    A valid JSON object that enriches each business entity with Yahoo Finance metadata.
+  agent: entity_finance_analyst
+
+html_generation_task:
+  description: >
+    Use the JSON context from entity_enrichment_task and call html_richer to create a
+    responsive HTML webpage.
+
+    The page must prominently show:
+    - headline
+    - summary
+    - financial impact
+    - sentiment
+    - list of business entities involved
+    - overall market theme
+
+    If an article contains more than one business entity, the page must allow drill-down
+    between those entities and show each entity's enriched details. Create the file as
+    report.html and return only the generated file path.
+  expected_output: >
+    The absolute or relative path to the generated HTML report file.
+  agent: html_generator

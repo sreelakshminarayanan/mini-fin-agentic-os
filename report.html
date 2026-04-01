@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Market News Intelligence</title>
+  <style>
+    :root {
+      --bg: #eef4fb;
+      --panel: #ffffff;
+      --panel-soft: #f6f9fd;
+      --ink: #0f1b2d;
+      --muted: #526175;
+      --line: #d6e1ef;
+      --accent: #0f4c81;
+      --accent-2: #2d74b8;
+      --hero-top: #123f6b;
+      --hero-bottom: #0a2442;
+      --positive: #1d7f49;
+      --negative: #c0392b;
+      --neutral: #6b7b8f;
+      --shadow: 0 16px 40px rgba(15, 48, 87, 0.12);
+      --radius: 24px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      color: var(--ink);
+      background:
+        linear-gradient(180deg, #f8fbff 0%, var(--bg) 100%);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(90deg, rgba(15, 76, 129, 0.03) 0, rgba(15, 76, 129, 0.03) 1px, transparent 1px, transparent 120px),
+        linear-gradient(rgba(15, 76, 129, 0.03) 0, rgba(15, 76, 129, 0.03) 1px, transparent 1px, transparent 120px);
+      opacity: 0.6;
+    }
+
+    .page {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 48px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, var(--hero-top), var(--hero-bottom));
+      color: #f5f9ff;
+      border-radius: 26px;
+      padding: 34px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      position: relative;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(120deg, transparent 0%, transparent 58%, rgba(255,255,255,0.08) 58%, rgba(255,255,255,0.08) 64%, transparent 64%),
+        linear-gradient(120deg, transparent 0%, transparent 72%, rgba(255,255,255,0.05) 72%, rgba(255,255,255,0.05) 76%, transparent 76%);
+    }
+
+    .eyebrow {
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      font-size: 12px;
+      opacity: 0.9;
+      margin-bottom: 12px;
+      color: #9dc2ea;
+      font-weight: 700;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(30px, 5vw, 52px);
+      line-height: 0.98;
+      letter-spacing: -0.03em;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 760px;
+      color: rgba(245, 249, 255, 0.88);
+      font-size: 16px;
+      line-height: 1.6;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.4fr 0.9fr;
+      gap: 22px;
+      margin-top: 22px;
+    }
+
+    .panel {
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+    }
+
+    .panel h2 {
+      margin: 0 0 16px;
+      font-size: 20px;
+      color: var(--accent);
+    }
+
+    .theme-copy {
+      font-size: 16px;
+      line-height: 1.7;
+      color: var(--muted);
+    }
+
+    .watchlist {
+      display: grid;
+      gap: 12px;
+    }
+
+    .watch-item {
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--panel-soft);
+    }
+
+    .watch-item strong {
+      display: block;
+      font-size: 15px;
+      margin-bottom: 4px;
+    }
+
+    .articles {
+      display: grid;
+      gap: 22px;
+      margin-top: 22px;
+    }
+
+    .article-card {
+      background: rgba(255, 255, 255, 0.97);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .article-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    }
+
+    .article-top {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .article-card h3 {
+      margin: 0;
+      font-size: clamp(22px, 3vw, 30px);
+      line-height: 1.12;
+      max-width: 760px;
+      letter-spacing: -0.02em;
+    }
+
+    .sentiment {
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sentiment.positive {
+      background: rgba(29, 127, 73, 0.12);
+      color: var(--positive);
+    }
+
+    .sentiment.negative {
+      background: rgba(192, 57, 43, 0.12);
+      color: var(--negative);
+    }
+
+    .sentiment.neutral {
+      background: rgba(123, 111, 90, 0.12);
+      color: var(--neutral);
+    }
+
+    .lede, .impact {
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 15px;
+    }
+
+    .impact {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-left: 4px solid var(--accent-2);
+      background: #f7fbff;
+      border-radius: 0 14px 14px 0;
+    }
+
+    .entity-selector {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .entity-chip {
+      border: 1px solid var(--line);
+      background: #f8fbff;
+      color: var(--ink);
+      padding: 10px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font: inherit;
+      transition: transform 120ms ease, background 120ms ease, border-color 120ms ease;
+    }
+
+    .entity-chip:hover,
+    .entity-chip.active {
+      transform: translateY(-1px);
+      background: #fff;
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .entity-panels {
+      margin-top: 16px;
+    }
+
+    .entity-panel {
+      display: none;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 18px;
+      background: #fbfdff;
+    }
+
+    .entity-panel.active {
+      display: block;
+    }
+
+    .entity-heading {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .entity-heading strong {
+      font-size: 20px;
+    }
+
+    .ticker {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(15, 76, 129, 0.1);
+      color: var(--accent);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .entity-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .entity-box {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 14px;
+      background: var(--panel-soft);
+    }
+
+    .entity-box h4 {
+      margin: 0 0 10px;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .entity-box ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .entity-box li + li {
+      margin-top: 4px;
+    }
+
+    .empty-state {
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    @media (max-width: 900px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .entity-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .article-card {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <div class="eyebrow">Market News Intelligence</div>
+      <h1>News, Impact, And Entity Drill-Down</h1>
+      <p>Corporate restructuring and cost-cutting measures in major tech firms.</p>
+    </section>
+
+    <section class="grid">
+      <div class="panel">
+        <h2>Overall Market Theme</h2>
+        <div class="theme-copy">Corporate restructuring and cost-cutting measures in major tech firms.</div>
+      </div>
+      <div class="panel">
+        <h2>Watchlist</h2>
+        <div class="watchlist"><div class='watch-item'><strong>Oracle (ORCL)</strong><span>Massive layoffs signal organizational changes and potential shifts in business strategy impacting future performance.</span></div></div>
+      </div>
+    </section>
+
+    <section class="articles">
+      
+        <article class="article-card">
+          <div class="article-top">
+            <h3>Oracle axes thousands of jobs in massive layoff 	6 notifying fired employees with 6 a.m. email</h3>
+            <span class="sentiment negative">DOWN Negative</span>
+          </div>
+          <div class="lede">Major Bay Area tech company Oracle reportedly axed thousands of jobs in a massive layoff Tuesday, notifying fired employees they were jobless in an email sent at 6 a.m. The email stated the layoffs were part of a broader organizational change to address current business needs.</div>
+          <div class="impact">Significant cost reduction for Oracle but potential risks to employee morale and operational capacity. Likely investor concern in the short term balanced with potential long-term efficiency gains.</div>
+          <div class="entity-selector" data-entity-selector="article-0">
+            <button class="entity-chip" type="button" data-entity-target="article-0-entity-0">Oracle - ORCL</button>
+          </div>
+          <div class="entity-panels">
+            
+        <section class="entity-panel" data-entity-group="article-0" data-entity-id="article-0-entity-0">
+          <div class="entity-heading">
+            <strong>Oracle</strong>
+            <span class="ticker">ORCL</span>
+          </div>
+          <div class="entity-grid">
+            
+        <div class="entity-box">
+          <h4>Investors</h4>
+          <ul><li>Vanguard Group Inc</li><li>Blackrock Inc.</li><li>State Street Corporation</li><li>JPMORGAN CHASE &amp; CO</li><li>Geode Capital Management, LLC</li><li>VANGUARD INDEX FUNDS-Vanguard Total Stock Market Index Fund</li><li>VANGUARD INDEX FUNDS-Vanguard 500 Index Fund</li><li>iShares Trust-iShares Core S&amp;P 500 ETF</li><li>Fidelity Concord Street Trust-Fidelity 500 Index Fund</li><li>SPDR S&amp;P 500 ETF TRUST-State Street SPDR S&amp;P 500 ETF Trust</li></ul>
+        </div>
+        
+            
+        <div class="entity-box">
+          <h4>Investor Impact</h4>
+          <ul><li>Institutional ownership suggests the stock may react quickly to earnings, guidance, and macro fund flows.</li><li>Meaningful insider ownership can improve management alignment with long-term shareholders.</li></ul>
+        </div>
+        
+            
+        <div class="entity-box">
+          <h4>Stockholders</h4>
+          <ul><li>Not available</li></ul>
+        </div>
+        
+            
+        <div class="entity-box">
+          <h4>Stockholder Impact</h4>
+          <ul><li>Not available</li></ul>
+        </div>
+        
+            
+        <div class="entity-box">
+          <h4>Board Of Directors</h4>
+          <ul><li>Mr. Lawrence J. Ellison (Co-Founder, Chairman &amp; CTO)</li><li>Mr. Jeffrey O. Henley (Executive Vice Chairman of the Board)</li><li>Ms. Safra Ada Catz (Executive Vice Chair)</li><li>Ms. Maria  Smith (Executive VP &amp; Chief Accounting Officer)</li><li>Mr. Stuart A. Levey (Executive VP &amp; Chief Legal Officer)</li><li>Mr. Michael D. Sicilia (Chief Executive Officer &amp; Director)</li><li>Mr. Clayton  Magouyrk (Chief Executive Officer &amp; Director)</li><li>Mr. Douglas A. Kehring (Executive VP &amp; Principal Financial Officer)</li><li>Mr. Mark  Hura (President of Global Field Operations)</li><li>Ms. Jae  Evans (Global Chief Information Officer &amp; Executive VP)</li></ul>
+        </div>
+        
+            
+        <div class="entity-box">
+          <h4>Products Of Entities</h4>
+          <ul><li>Sector: Technology</li><li>Industry: Software - Infrastructure</li><li>Oracle Corporation offers products and services that address enterprise information technology environments worldwide</li><li>Its Oracle cloud software as a service offering include various cloud software applications, including Oracle Fusion cloud enterprise resource planning ERP, Oracle Fusion cloud enterprise performance management EPM, Oracle Fusion cloud supply chain and manufacturing management SCM, Oracle Fusion cloud human capital management HCM, and NetSuite applications suite, Oracle Health applications, as well as Oracle Fusion Sales, Service, and Marketing</li></ul>
+        </div>
+        
+          </div>
+        </section>
+        
+          </div>
+        </article>
+        
+    </section>
+  </main>
+  <script>
+    document.querySelectorAll('[data-entity-selector]').forEach((group) => {
+      const buttons = group.querySelectorAll('[data-entity-target]');
+      const panels = document.querySelectorAll(`[data-entity-group="${group.dataset.entitySelector}"]`);
+      if (!buttons.length) return;
+
+      const activate = (target) => {
+        buttons.forEach((button) => {
+          button.classList.toggle('active', button.dataset.entityTarget === target);
+        });
+        panels.forEach((panel) => {
+          panel.classList.toggle('active', panel.dataset.entityId === target);
+        });
+      };
+
+      buttons.forEach((button) => {
+        button.addEventListener('click', () => activate(button.dataset.entityTarget));
+      });
+
+      activate(buttons[0].dataset.entityTarget);
+    });
+  </script>
+</body>
+</html>

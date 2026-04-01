@@ -1,0 +1,31 @@
+[project]
+name = "finos"
+version = "0.1.0"
+description = "finos using crewAI"
+authors = [{ name = "Your Name", email = "you@example.com" }]
+requires-python = ">=3.11,<3.15"
+dependencies = [
+    "crewai[tools]==1.12.2",
+    "newsdataapi",
+    "yfinance"
+]
+
+[project.scripts]
+finos = "finos.main:run"
+run_crew = "finos.main:run"
+train = "finos.main:train"
+replay = "finos.main:replay"
+test = "finos.main:test"
+run_with_trigger = "finos.main:run_with_trigger"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.crewai]
+type = "crew"
+
+[tool.uv]
+required-environments = [
+  "sys_platform == 'win32' and platform_machine == 'AMD64'"
+]
